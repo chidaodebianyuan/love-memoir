@@ -1,0 +1,1036 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fdf7f9">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="我们的纪念册">
+<title>我们的纪念册</title>
+<style>
+:root{
+  --bg:#fdf7f9; --bg2:#fffdfe; --card:#ffffff;
+  --pink:#e88ca4; --pink-soft:#f7d6e0; --purple:#b9a3e3; --purple-soft:#ece5f8;
+  --text:#3d3238; --text2:#8a7d85; --line:#f2e6ec;
+  --shadow:0 4px 18px rgba(232,140,164,.10);
+  --radius:20px;
+}
+html[data-theme="dark"]{
+  --bg:#1a1519; --bg2:#221b21; --card:#251d24;
+  --pink:#e895ab; --pink-soft:#4a2f3a; --purple:#b9a3e3; --purple-soft:#362c46;
+  --text:#f0e7ec; --text2:#a3949d; --line:#372b33;
+  --shadow:0 4px 18px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;min-height:100%}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(60vw 40vh at 85% -5%,rgba(232,140,164,.16),transparent 70%),
+    radial-gradient(50vw 35vh at 10% 100%,rgba(185,163,227,.14),transparent 70%);
+}
+#app{position:relative;z-index:1;min-height:100vh;padding-bottom:86px}
+.screen{display:none;animation:fade .26s ease}
+.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.wrap{max-width:520px;margin:0 auto;padding:0 16px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:14px;border:1px solid var(--line)}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-title{font-size:15px;font-weight:600;display:flex;align-items:center;gap:7px;letter-spacing:.3px}
+.card-title .ico{font-size:16px}
+.link{color:var(--pink);font-size:13px;font-weight:500;cursor:pointer;border:none;background:none;padding:4px 2px}
+.muted{color:var(--text2);font-size:13px}
+.empty{text-align:center;color:var(--text2);font-size:13px;padding:22px 10px;line-height:1.7}
+.empty .big{font-size:26px;display:block;margin-bottom:8px;opacity:.75}
+button{font-family:inherit;font-size:15px;cursor:pointer;border:none;outline:none}
+.btn{background:linear-gradient(135deg,var(--pink),var(--purple));color:#fff;border-radius:14px;padding:13px 18px;font-weight:600;width:100%;box-shadow:0 6px 16px rgba(232,140,164,.28);transition:transform .12s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card);color:var(--text);border:1.5px solid var(--line);box-shadow:none}
+.btn.danger{background:var(--card);color:#e0605f;border:1.5px solid #f3d4d3;box-shadow:none}
+.btn.sm{padding:9px 14px;font-size:13px;width:auto;border-radius:11px}
+input,textarea,select{font-family:inherit;font-size:15px;width:100%;padding:12px 13px;border-radius:13px;border:1.5px solid var(--line);background:var(--bg2);color:var(--text);outline:none;transition:border-color .18s}
+input:focus,textarea:focus{border-color:var(--pink-soft)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:12.5px;color:var(--text2);margin:0 0 6px 3px;font-weight:500}
+.row{display:flex;gap:10px}
+.hero{padding:26px 0 8px;text-align:center;position:relative}
+.names{display:flex;align-items:center;justify-content:center;gap:11px;font-size:26px;font-weight:700;letter-spacing:1px}
+.names .nm{cursor:pointer}
+.heart-mini{font-size:19px;display:inline-block;animation:beat 1.35s ease-in-out infinite;filter:drop-shadow(0 2px 5px rgba(232,140,164,.45))}
+@keyframes beat{0%,100%{transform:scale(1)}14%{transform:scale(1.24)}28%{transform:scale(1)}42%{transform:scale(1.18)}56%{transform:scale(1)}}
+.days-line{margin-top:11px;font-size:13.5px;color:var(--text2);letter-spacing:.4px}
+.days-line b{color:var(--pink);font-size:17px;font-weight:700;margin:0 2px;font-variant-numeric:tabular-nums}
+.cloud{position:absolute;right:16px;top:20px;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:5px;background:var(--card);border:1px solid var(--line);padding:5px 10px;border-radius:20px;box-shadow:var(--shadow)}
+.cloud .dot{width:6px;height:6px;border-radius:50%;background:#7bc47f;flex:0 0 auto}
+.cloud.err .dot{background:#e0a05f}
+.cloud.off .dot{background:#c9bfc5}
+.cloud.wait .dot{background:#e8c05f;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.35}}
+.quote{text-align:center;font-size:12.5px;color:var(--text2);margin:14px 0 18px;padding:0 24px;line-height:1.7;font-style:italic}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.ph{position:relative;padding-top:100%;border-radius:13px;overflow:hidden;background:var(--pink-soft);cursor:pointer}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;transition:transform .25s}
+.ph:active img{transform:scale(1.06)}
+.ph .cap{position:absolute;left:0;right:0;bottom:0;font-size:10.5px;color:#fff;padding:12px 6px 4px;background:linear-gradient(transparent,rgba(0,0,0,.55));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ph-add{position:relative;padding-top:100%;border-radius:13px;border:2px dashed var(--pink-soft);background:var(--bg2);cursor:pointer}
+.ph-add span{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--pink);font-size:11.5px;font-weight:500}
+.ph-add .plus{font-size:24px;line-height:1;font-weight:300}
+.anniv-main{display:flex;align-items:center;gap:14px;padding:4px 0 12px}
+.anniv-num{font-size:40px;font-weight:800;line-height:1;background:linear-gradient(135deg,var(--pink),var(--purple));-webkit-background-clip:text;background-clip:text;color:transparent;font-variant-numeric:tabular-nums;white-space:nowrap}
+.anniv-num small{font-size:14px;font-weight:600;-webkit-text-fill-color:var(--text2);margin-left:3px}
+.anniv-info{flex:1;min-width:0}
+.anniv-info .t{font-size:14.5px;font-weight:600;margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.anniv-info .d{font-size:12px;color:var(--text2)}
+.anniv-sub{display:flex;gap:8px;overflow-x:auto;padding-top:10px;border-top:1px solid var(--line);scrollbar-width:none}
+.anniv-sub::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:var(--purple-soft);border-radius:11px;padding:7px 11px;font-size:12px;color:var(--text);white-space:nowrap}
+.chip b{color:var(--pink);font-weight:700}
+.todo{display:flex;align-items:flex-start;gap:11px;padding:11px 0;border-bottom:1px solid var(--line)}
+.todo:last-child{border-bottom:none}
+.box{flex:0 0 auto;width:22px;height:22px;border-radius:8px;border:2px solid var(--pink-soft);margin-top:1px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#fff;transition:all .18s;cursor:pointer;line-height:1}
+.todo.done .box{background:linear-gradient(135deg,var(--pink),var(--purple));border-color:transparent}
+.todo-body{flex:1;min-width:0}
+.todo-text{font-size:14.5px;word-break:break-word;transition:all .2s}
+.todo.done .todo-text{text-decoration:line-through;color:var(--text2);opacity:.65}
+.todo-note{font-size:12px;color:var(--text2);margin-top:2px;word-break:break-word}
+.todo-meta{font-size:11px;color:var(--text2);margin-top:3px;opacity:.85}
+.todo-del{flex:0 0 auto;color:var(--text2);font-size:16px;opacity:.4;padding:0 2px;background:none;line-height:1}
+.progress{height:5px;background:var(--pink-soft);border-radius:4px;overflow:hidden;margin-bottom:4px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--pink),var(--purple));border-radius:4px;transition:width .4s}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(255,255,255,.9);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+html[data-theme="dark"] .nav{background:rgba(37,29,36,.92)}
+.nav-in{max-width:520px;margin:0 auto;display:flex}
+.nav button{flex:1;background:none;padding:9px 0 10px;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--text2);font-size:10.5px;font-weight:500;transition:color .18s}
+.nav button.on{color:var(--pink)}
+.nav .ni{font-size:20px;line-height:1}
+.set-title{font-size:12px;color:var(--text2);font-weight:600;letter-spacing:1px;margin:22px 4px 9px}
+.set-item{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line);font-size:14.5px;gap:10px}
+.set-item:last-child{border-bottom:none}
+.set-item .v{color:var(--text2);font-size:13px;max-width:62%;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.invite-box{background:linear-gradient(135deg,rgba(232,140,164,.1),rgba(185,163,227,.12));border:1.5px dashed var(--pink-soft);border-radius:16px;padding:18px;text-align:center;margin:6px 0 12px}
+.invite-code{font-size:27px;font-weight:800;letter-spacing:4px;color:var(--pink);font-family:ui-monospace,Menlo,monospace;margin:6px 0 10px}
+.mask{position:fixed;inset:0;background:rgba(35,25,30,.55);backdrop-filter:blur(3px);z-index:50;display:none;align-items:flex-end;justify-content:center}
+.mask.on{display:flex;animation:fade .2s}
+.sheet{background:var(--card);width:100%;max-width:520px;border-radius:24px 24px 0 0;padding:20px 20px calc(20px + env(safe-area-inset-bottom));animation:up .28s cubic-bezier(.2,.8,.3,1);max-height:88vh;overflow-y:auto}
+@keyframes up{from{transform:translateY(100%)}to{transform:none}}
+.sheet h3{margin:0 0 16px;font-size:17px;font-weight:600}
+.viewer{position:fixed;inset:0;background:#0d090f;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center}
+.viewer.on{display:flex}
+.viewer img{max-width:100%;max-height:76vh;object-fit:contain;border-radius:6px}
+.viewer .vcap{color:#eee;font-size:13px;margin-top:14px;padding:0 24px;text-align:center}
+.viewer .vdate{color:#8b8290;font-size:11.5px;margin-top:5px}
+.viewer .vclose{position:absolute;top:calc(14px + env(safe-area-inset-top));right:18px;color:#fff;font-size:26px;background:none;line-height:1}
+.viewer .vdel{position:absolute;bottom:calc(26px + env(safe-area-inset-bottom));color:#ff8f8f;background:rgba(255,255,255,.1);border-radius:20px;padding:9px 22px;font-size:13.5px}
+.toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,16px);background:rgba(45,35,42,.94);color:#fff;font-size:13.5px;padding:11px 20px;border-radius:14px;z-index:99;opacity:0;transition:all .3s;pointer-events:none;max-width:80vw;text-align:center;line-height:1.5}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.banner{background:linear-gradient(135deg,rgba(232,140,164,.14),rgba(185,163,227,.14));border-radius:14px;padding:11px 14px;font-size:12.5px;color:var(--text2);margin:0 0 14px;display:flex;gap:8px;align-items:flex-start;line-height:1.6}
+.heartburst{position:fixed;font-size:22px;pointer-events:none;z-index:80;animation:burst 1.15s ease-out forwards}
+@keyframes burst{0%{opacity:1;transform:translateY(0) scale(.5) rotate(0)}100%{opacity:0;transform:translateY(-190px) scale(1.35) rotate(24deg)}}
+.steps{display:flex;flex-direction:column;gap:9px}
+.step-item{font-size:12.5px;color:var(--text2);line-height:1.75;padding-left:22px;position:relative}
+.step-item::before{content:"●";position:absolute;left:6px;top:0;font-size:8px;color:var(--pink);line-height:2.6}
+.step-item b{color:var(--text);font-weight:600}
+.cc-box{background:var(--bg2);border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font-size:11px;line-height:1.6;color:var(--text2);word-break:break-all;font-family:ui-monospace,Menlo,monospace;max-height:88px;overflow-y:auto}
+.hint-line{font-size:11.5px;color:var(--text2);line-height:1.7;margin:0 0 10px}
+.divider-or{display:flex;align-items:center;gap:10px;margin:16px 0 14px;color:var(--text2);font-size:11.5px}
+.divider-or::before,.divider-or::after{content:"";flex:1;height:1px;background:var(--line)}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== 第 1 步：安装到桌面 ===== -->
+  <section class="screen active" id="s-install">
+    <div class="wrap" style="padding-top:30px">
+      <div style="text-align:center;margin-bottom:22px">
+        <div style="font-size:44px;line-height:1">💞</div>
+        <h1 style="font-size:22px;margin:12px 0 6px;font-weight:700;letter-spacing:1px">我们的纪念册</h1>
+        <p class="muted" style="margin:0">两个人的私人小屋 · 跨手机同步</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title"><span class="ico">📲</span>第 1 步 · 先装到手机桌面</div></div>
+        <p class="hint-line">装好之后，它就像一个真正的 App：图标在桌面、点开全屏、没有地址栏。装完再登录。</p>
+        <div class="steps">
+          <div class="step-item"><b>iPhone（Safari）</b>：点底部中间的「分享」按钮 ⬆️ → 往下滑找到 <b>「添加到主屏幕」</b> → 点右上「添加」</div>
+          <div class="step-item"><b>安卓（Chrome）</b>：点右上角「⋮」→ 选 <b>「添加到主屏幕」/「安装应用」</b> → 确认安装</div>
+          <div class="step-item"><b>装好后</b>：回到手机桌面，点那个新图标打开本页，再继续第 2 步登录</div>
+        </div>
+      </div>
+
+      <button class="btn" id="btn-installed">我已经添加到桌面了，下一步 →</button>
+      <button class="btn ghost" id="btn-skip-install" style="margin-top:10px">先不装，直接在浏览器里用</button>
+
+      <p class="muted" style="text-align:center;font-size:11.5px;margin:20px 0 8px;line-height:1.8">提示：微信里打开是无法添加桌面的<br>请点右上角「···」→ 选择「在浏览器中打开」</p>
+    </div>
+  </section>
+
+  <!-- ===== 第 2 步：用密钥登录 ===== -->
+  <section class="screen" id="s-setup">
+    <div class="wrap" style="padding-top:30px">
+      <div style="text-align:center;margin-bottom:22px">
+        <div style="font-size:36px;line-height:1">🔑</div>
+        <h1 style="font-size:20px;margin:10px 0 5px;font-weight:700">第 2 步 · 用密钥登录</h1>
+        <p class="muted" style="margin:0;font-size:13px">填入你自己 Supabase 项目的两串密钥</p>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div class="card-title"><span class="ico">☁️</span>连接我们的云端</div></div>
+        <div class="field"><label>Project URL</label><input id="set-url" placeholder="https://xxxx.supabase.co" autocapitalize="off" spellcheck="false" autocomplete="off"></div>
+        <div class="field"><label>anon key</label><textarea id="set-key" rows="2" placeholder="eyJhbGciOi..." style="resize:none;font-size:12px;line-height:1.4"></textarea></div>
+        <p class="hint-line">两串密钥在自己的 Supabase 项目里：<b>Project Settings → API</b>。还没有项目？跑一次我给的一键部署脚本就行。</p>
+        <button class="btn" id="btn-login">登录并连接</button>
+        <div class="divider-or">或者</div>
+        <button class="btn ghost" id="btn-local">先不上云，本地试用</button>
+      </div>
+
+      <div id="step2-body"></div>
+    </div>
+  </section>
+
+  <!-- ===== 首页 ===== -->
+  <section class="screen" id="s-home">
+    <div class="wrap">
+      <div class="hero">
+        <div class="cloud" id="cloud"><span class="dot"></span><span id="cloud-txt">已同步</span></div>
+        <div class="names">
+          <span class="nm" id="h-name-a">夏夏</span>
+          <span class="heart-mini">❤️</span>
+          <span class="nm" id="h-name-b">薇薇</span>
+        </div>
+        <div class="days-line" id="h-days">我们已经在一起 <b>0</b> 天</div>
+      </div>
+      <div class="quote" id="h-quote"></div>
+      <div id="home-body"></div>
+    </div>
+  </section>
+
+  <!-- ===== 相册 ===== -->
+  <section class="screen" id="s-album">
+    <div class="wrap">
+      <div style="padding:26px 0 14px">
+        <h1 style="font-size:21px;margin:0 0 4px;font-weight:700">我们的相册</h1>
+        <p class="muted" style="margin:0" id="album-count">共 0 张照片</p>
+      </div>
+      <div id="album-body"></div>
+    </div>
+  </section>
+
+  <!-- ===== 设置 ===== -->
+  <section class="screen" id="s-settings">
+    <div class="wrap">
+      <div style="padding:26px 0 6px"><h1 style="font-size:21px;margin:0;font-weight:700">设置</h1></div>
+      <div id="settings-body"></div>
+    </div>
+  </section>
+
+  <nav class="nav" id="nav" style="display:none">
+    <div class="nav-in">
+      <button data-tab="home" class="on"><span class="ni">🏠</span>首页</button>
+      <button data-tab="album"><span class="ni">🖼️</span>相册</button>
+      <button data-tab="settings"><span class="ni">⚙️</span>设置</button>
+    </div>
+  </nav>
+
+  <div class="mask" id="mask"><div class="sheet" id="sheet"></div></div>
+  <div class="viewer" id="viewer">
+    <button class="vclose" id="vclose">×</button>
+    <img id="vimg" src="" alt="">
+    <div class="vcap" id="vcap"></div>
+    <div class="vdate" id="vdate"></div>
+    <button class="vdel" id="vdel">删除这张</button>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+
+<input type="file" id="file-pick" accept="image/*" multiple style="display:none">
+<input type="file" id="file-restore" accept=".json,application/json" style="display:none">
+
+<script>
+"use strict";
+const DB_KEY="loveapp_v1", DEFAULT_START="2024-10-24";
+const SHARE_URL="https://clawwork.gientech.com/p/FUV_pqUB";  // 分享给对方的网页版地址（APK 内也能用）
+const QUOTES=[
+  "喜欢是乍见之欢，爱是久处不厌。",
+  "今天也想和你多待一会儿。",
+  "世界很大，我的落点只有你。",
+  "和你在一起，时间总是过得很快。",
+  "平凡的日子里，你是最不平凡的那件事。",
+  "我想把每一天都过成纪念日。",
+  "你笑的时候，我心里有烟花。",
+  "不用特别的日子，也想对你好。",
+  "慢慢来，我们还有很长的路。",
+  "今晚的月亮和今天的你，都很好看。",
+  "把日子过成一封写不完的信。",
+  "我们不是在赶路，我们是在过日子。"
+];
+
+let cfg={url:"",key:"",me:"",roomId:"",inviteCode:"",theme:"light",showAnniv:true};
+let state={room:{id:"",partner_a:"夏夏",partner_b:"薇薇",start_date:DEFAULT_START},todos:[],annivs:[],photos:[]};
+let outbox=[], syncing=false, lastSync=0, viewingId=null, syncTimer=null;
+
+const $=s=>document.querySelector(s);
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0;return (c==="x"?r:(r&3|8)).toString(16);}));
+const nowISO=()=>new Date().toISOString();
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2300);}
+function fmtDate(d){if(!d)return"";const p=String(d).slice(0,10).split("-");if(p.length<3)return d;return p[0]+"年"+Number(p[1])+"月"+Number(p[2])+"日";}
+function todayStr(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function daysBetween(a,b){const A=new Date(a+"T00:00:00"),B=new Date(b+"T00:00:00");return Math.round((B-A)/86400000);}
+
+/* ---------- 本地存储 ---------- */
+function loadLocal(){
+  try{
+    const raw=localStorage.getItem(DB_KEY); if(!raw) return false;
+    const d=JSON.parse(raw);
+    if(d.cfg) cfg=Object.assign(cfg,d.cfg);
+    if(d.state) state=Object.assign(state,d.state);
+    outbox=d.outbox||[]; lastSync=d.lastSync||0;
+    return true;
+  }catch(e){return false;}
+}
+function saveLocal(){try{localStorage.setItem(DB_KEY,JSON.stringify({cfg,state,outbox,lastSync}));}catch(e){}}
+
+/* ---------- Supabase REST ---------- */
+function apiReady(){return !!(cfg.url&&cfg.key&&cfg.roomId);}
+function hdr(x){return Object.assign({apikey:cfg.key,Authorization:"Bearer "+cfg.key,"Content-Type":"application/json"},x||{});}
+async function api(path,opts){
+  const r=await fetch(cfg.url.replace(/\/+$/,"")+path,opts);
+  if(!r.ok){
+    let m=r.status+" "+r.statusText;
+    try{const j=await r.json();m=j.message||j.error_description||j.error||m;}catch(e){}
+    throw new Error(m);
+  }
+  const t=await r.text(); return t?JSON.parse(t):null;
+}
+function setCloud(st,txt){
+  const el=$("#cloud"),t=$("#cloud-txt"); if(!el)return;
+  el.className="cloud"+(st==="ok"?"":(st==="off"?" off":(st==="wait"?" wait":" err")));
+  t.textContent=txt;
+}
+
+/* ---------- 同步 ---------- */
+function queueUpsert(table,rec){
+  outbox=outbox.filter(o=>!(o.table===table&&o.id===rec.id));
+  outbox.push({table,id:rec.id,method:"upsert",body:rec}); saveLocal();
+}
+function queueRoom(){
+  outbox=outbox.filter(o=>o.table!=="rooms");
+  outbox.push({table:"rooms",id:state.room.id,method:"patchRoom",body:{
+    partner_a:state.room.partner_a,partner_b:state.room.partner_b,
+    start_date:state.room.start_date,show_anniv:cfg.showAnniv
+  }});
+  saveLocal();
+}
+async function flushOutbox(){
+  if(!apiReady()||!outbox.length) return;
+  const keep=[];
+  for(const op of outbox){
+    try{
+      if(op.method==="patchRoom"){
+        await api("/rest/v1/rooms?id=eq."+state.room.id,{method:"PATCH",headers:hdr({Prefer:"return=minimal"}),body:JSON.stringify(op.body)});
+      }else{
+        await api("/rest/v1/"+op.table+"?on_conflict=id",{method:"POST",headers:hdr({Prefer:"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify(op.body)});
+      }
+    }catch(e){keep.push(op);}
+  }
+  outbox=keep; saveLocal();
+}
+const TABLES=["todos","annivs","photos"];
+async function pullAll(silent){
+  if(!apiReady())return false;
+  if(syncing)return false;
+  syncing=true; setCloud("wait","同步中…");
+  try{
+    await flushOutbox();
+    const rooms=await api("/rest/v1/rooms?id=eq."+state.room.id+"&select=*");
+    if(rooms&&rooms[0]){
+      const r=rooms[0];
+      state.room.partner_a=r.partner_a||state.room.partner_a;
+      state.room.partner_b=r.partner_b||state.room.partner_b;
+      state.room.start_date=r.start_date||state.room.start_date;
+      cfg.showAnniv=r.show_anniv!==false;
+      if(r.invite_code)cfg.inviteCode=r.invite_code;
+    }
+    for(const t of TABLES){
+      const rows=await api("/rest/v1/"+t+"?room_id=eq."+state.room.id+"&select=*");
+      if(!Array.isArray(rows))continue;
+      const byId=new Map((state[t]||[]).map(x=>[x.id,x]));
+      for(const r of rows){
+        if(outbox.some(o=>o.table===t&&o.id===r.id))continue;
+        const loc=byId.get(r.id);
+        if(!loc||new Date(r.updated_at||0)>=new Date(loc.updated_at||0))byId.set(r.id,r);
+      }
+      state[t]=[...byId.values()];
+    }
+    lastSync=Date.now(); saveLocal(); setCloud("ok","已同步"); renderAll();
+    syncing=false; return true;
+  }catch(e){
+    syncing=false; setCloud("err","离线");
+    if(!silent)toast("同步失败："+e.message);
+    return false;
+  }
+}
+function startSync(){
+  if(syncTimer)clearInterval(syncTimer);
+  if(!apiReady()){setCloud("off","本地模式");return;}
+  pullAll(true);
+  syncTimer=setInterval(()=>{if(document.visibilityState==="visible")pullAll(true);},15000);
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&apiReady())pullAll(true);});
+window.addEventListener("online",()=>{if(apiReady())pullAll(true);});
+window.addEventListener("offline",()=>setCloud("off","离线"));
+
+/* ---------- 数据操作 ---------- */
+function activeTodos(){return (state.todos||[]).filter(t=>!t.deleted).sort((a,b)=>{if(!!a.done!==!!b.done)return a.done?1:-1;return new Date(b.created_at||0)-new Date(a.created_at||0);});}
+function activeAnnivs(){return (state.annivs||[]).filter(a=>!a.deleted);}
+function activePhotos(){return (state.photos||[]).filter(p=>!p.deleted).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));}
+function put(table,rec){
+  rec.updated_at=nowISO();
+  const arr=state[table], i=arr.findIndex(x=>x.id===rec.id);
+  if(i>=0)arr[i]=rec;else arr.push(rec);
+  queueUpsert(table,rec);
+}
+function addTodo(text,note){
+  if(!text.trim())return;
+  put("todos",{id:uid(),room_id:state.room.id,text:text.trim(),note:(note||"").trim(),done:false,who:cfg.me||"",created_at:nowISO(),updated_at:nowISO(),deleted:false});
+}
+function toggleTodo(id){
+  const t=state.todos.find(x=>x.id===id); if(!t)return;
+  t.done=!t.done; put("todos",t);
+  const a=activeTodos();
+  if(a.length&&a.every(x=>x.done))heartBurst();
+}
+function delTodo(id){const t=state.todos.find(x=>x.id===id);if(!t)return;t.deleted=true;put("todos",t);}
+function addAnniv(title,date,yearly){if(!title.trim()||!date)return;put("annivs",{id:uid(),room_id:state.room.id,title:title.trim(),date,repeat_yearly:yearly!==false,created_at:nowISO(),updated_at:nowISO(),deleted:false});}
+function delAnniv(id){const a=state.annivs.find(x=>x.id===id);if(!a)return;a.deleted=true;put("annivs",a);}
+function delPhoto(id){const p=state.photos.find(x=>x.id===id);if(!p)return;p.deleted=true;put("photos",p);}
+
+function heartBurst(){
+  for(let i=0;i<11;i++){
+    const s=document.createElement("div");
+    s.className="heartburst"; s.textContent=["💗","💕","✨","💖"][i%4];
+    s.style.left=(12+Math.random()*76)+"vw";
+    s.style.bottom=(16+Math.random()*22)+"vh";
+    s.style.animationDelay=(Math.random()*0.35)+"s";
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),1700);
+  }
+}
+function nextOccur(dateStr,yearly){
+  const today=new Date(todayStr()+"T00:00:00");
+  const p=String(dateStr).slice(0,10).split("-").map(Number);
+  const y=p[0],m=p[1],d=p[2];
+  if(!yearly){const t=new Date(y,m-1,d);return {date:t,days:Math.round((t-today)/86400000),past:t<today};}
+  let t=new Date(today.getFullYear(),m-1,d);
+  if(t<today)t=new Date(today.getFullYear()+1,m-1,d);
+  return {date:t,days:Math.round((t-today)/86400000)};
+}
+function isoOf(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+
+/* ---------- 渲染 首页 ---------- */
+function renderHome(){
+  $("#h-name-a").textContent=state.room.partner_a||"我";
+  $("#h-name-b").textContent=state.room.partner_b||"她";
+  const sd=state.room.start_date||DEFAULT_START;
+  const tg=daysBetween(sd,todayStr());
+  let extra="";
+  if(tg===0)extra=" · 今天就是第一天";
+  else if(tg>=365)extra=" · "+(tg/365).toFixed(1)+" 年了";
+  $("#h-days").innerHTML="我们已经在一起 <b>"+Math.max(0,tg)+"</b> 天"+extra;
+  document.title=(state.room.partner_a||"我")+" ♡ "+(state.room.partner_b||"她");
+  $("#h-quote").textContent=QUOTES[Math.floor(Date.now()/86400000)%QUOTES.length];
+
+  const parts=[];
+
+  /* 相册卡片 */
+  const photos=activePhotos();
+  let ph="";
+  if(!photos.length){
+    ph='<div class="empty"><span class="big">📷</span>还没有照片<br><span style="font-size:12px">把第一张合照放进来吧</span></div>';
+  }else{
+    ph='<div class="grid">';
+    photos.slice(0,6).forEach(p=>{
+      ph+='<div class="ph" data-ph="'+p.id+'"><img src="'+esc(p.url)+'" loading="lazy" alt="">'+(p.note?'<div class="cap">'+esc(p.note)+'</div>':'')+'</div>';
+    });
+    if(photos.length<6)ph+='<div class="ph-add" data-addphoto="1"><span><span class="plus">+</span>加照片</span></div>';
+    ph+='</div>';
+  }
+  parts.push('<div class="card"><div class="card-head"><div class="card-title"><span class="ico">🖼️</span>我们的相册</div>'
+    +'<button class="link" data-go="album">全部 '+photos.length+' 张 ›</button></div>'+ph+'</div>');
+
+  /* 纪念日卡片（可选） */
+  if(cfg.showAnniv){
+    const list=activeAnnivs().map(a=>Object.assign({},a,{nx:nextOccur(a.date,a.repeat_yearly!==false)})).sort((a,b)=>a.nx.days-b.nx.days);
+    let inner;
+    if(!list.length){
+      inner='<div class="empty"><span class="big">🎂</span>还没有纪念日<br><span style="font-size:12px">记下生日、第一次见面、第一次旅行</span></div>'
+        +'<button class="btn ghost sm" data-addanniv="1" style="width:100%;margin-top:4px">+ 设置第一个纪念日</button>';
+    }else{
+      const top=list[0];
+      inner='<div class="anniv-main"><div class="anniv-num">'+(top.nx.days===0?"今天":top.nx.days)+(top.nx.days===0?"":"<small>天</small>")+'</div>'
+        +'<div class="anniv-info"><div class="t">'+esc(top.title)+'</div>'
+        +'<div class="d">'+(top.nx.days===0?"就是今天 🎉":fmtDate(isoOf(top.nx.date)))+(top.repeat_yearly?" · 每年":"")+'</div></div></div>';
+      if(list.length>1){
+        inner+='<div class="anniv-sub">';
+        list.slice(1,9).forEach(a=>{inner+='<div class="chip">'+esc(a.title)+' <b>'+(a.nx.days===0?"今天":a.nx.days+"天")+'</b></div>';});
+        inner+='</div>';
+      }
+    }
+    parts.push('<div class="card"><div class="card-head"><div class="card-title"><span class="ico">🎂</span>纪念日</div>'
+      +'<button class="link" data-addanniv="1">+ 添加</button></div>'+inner+'</div>');
+  }
+
+  /* To-Do 卡片 */
+  const ts=activeTodos(), doneN=ts.filter(t=>t.done).length;
+  let td="";
+  if(ts.length){
+    const pct=Math.round(doneN/ts.length*100);
+    td+='<div class="progress"><i style="width:'+pct+'%"></i></div><div class="muted" style="font-size:11.5px;margin-bottom:6px">'+doneN+' / '+ts.length+' 已完成'+(pct===100?" · 全部搞定啦 🎉":"")+'</div>';
+  }
+  if(!ts.length){
+    td+='<div class="empty"><span class="big">🌱</span>一起想做的事<br><span style="font-size:12px">写下来就不会忘</span></div>';
+  }else{
+    ts.forEach(t=>{
+      td+='<div class="todo'+(t.done?" done":"")+'"><div class="box" data-tick="'+t.id+'">'+(t.done?"✓":"")+'</div>'
+        +'<div class="todo-body"><div class="todo-text">'+esc(t.text)+'</div>'
+        +(t.note?'<div class="todo-note">'+esc(t.note)+'</div>':'')
+        +'<div class="todo-meta">'+(t.who?esc(t.who)+" 加的":"")+(t.done?" · 已完成":"")+'</div></div>'
+        +'<button class="todo-del" data-deltodo="'+t.id+'">×</button></div>';
+    });
+  }
+  parts.push('<div class="card"><div class="card-head"><div class="card-title"><span class="ico">✅</span>一起要做的事</div>'
+    +'<button class="link" data-addtodo="1">+ 添加</button></div>'+td+'</div>');
+
+  $("#home-body").innerHTML=parts.join("");
+}
+
+/* ---------- 渲染 相册 ---------- */
+function renderAlbum(){
+  const photos=activePhotos();
+  $("#album-count").textContent="共 "+photos.length+" 张照片";
+  let h='<div class="grid"><div class="ph-add" data-addphoto="1"><span><span class="plus">+</span>上传</span></div>';
+  photos.forEach(p=>{h+='<div class="ph" data-ph="'+p.id+'"><img src="'+esc(p.url)+'" loading="lazy" alt="">'+(p.note?'<div class="cap">'+esc(p.note)+'</div>':'')+'</div>';});
+  h+='</div>';
+  if(!photos.length)h+='<div class="empty" style="padding-top:26px">第一张照片，总是最珍贵的</div>';
+  $("#album-body").innerHTML=h;
+}
+
+/* ---------- 渲染 设置 ---------- */
+function renderSettings(){
+  const urlHost=(cfg.url||"").replace(/^https?:\/\//,"").replace(/\/+$/,"");
+  let h="";
+  h+='<div class="set-title">我们</div><div class="card">'
+    +'<div class="set-item"><span>我的名字</span><span class="v">'+esc(state.room.partner_a||"—")+'</span></div>'
+    +'<div class="set-item"><span>她的名字</span><span class="v">'+esc(state.room.partner_b||"—")+'</span></div>'
+    +'<div class="set-item"><span>在一起的日子</span><span class="v">'+(fmtDate(state.room.start_date)||"—")+'</span></div>'
+    +'<div class="set-item"><span>纪念日卡片</span><span class="v">'+(cfg.showAnniv?"显示中":"已隐藏")+'</span></div>'
+    +'</div><button class="btn ghost" data-editus="1">修改名字 / 日期 / 纪念日</button>';
+
+  h+='<div class="set-title">邀请她加入</div><div class="card">';
+  if(apiReady()&&cfg.inviteCode){
+    h+='<div class="invite-box"><div class="muted" style="font-size:12px">把这串码发给 '+esc(state.room.partner_b||"她")+'</div>'
+      +'<div class="invite-code">'+esc(cfg.inviteCode)+'</div>'
+      +'<div class="muted" style="font-size:11.5px;line-height:1.7">她打开同一个链接 → 设置 → 填同一份 URL 和 key →「用邀请码加入」→ 输入这串码</div></div>'
+      +'<div class="row"><button class="btn sm ghost" data-copycode="1" style="flex:1">复制邀请文案</button>'
+      +'<button class="btn sm ghost" data-resetcode="1" style="flex:1">重置邀请码</button></div>';
+  }else if(apiReady()){
+    h+='<div class="empty">邀请码将在同步成功后显示</div>';
+  }else{
+    h+='<div class="banner">⚠️ 当前是<b>本地模式</b>：数据只在这台手机上，她看不到。填好 URL 和 key 才能同步。</div>'
+      +'<button class="btn" data-gocloud="1">去开启云同步</button>';
+  }
+  h+='</div>';
+
+  h+='<div class="set-title">云同步</div><div class="card">'
+    +'<div class="set-item"><span>状态</span><span class="v">'+(apiReady()?(syncing?"同步中":(lastSync?"已连接":"未同步")):"未配置")+'</span></div>'
+    +'<div class="set-item"><span>Project</span><span class="v">'+esc(urlHost||"—")+'</span></div>'
+    +'<div class="set-item"><span>上次同步</span><span class="v">'+(lastSync?new Date(lastSync).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"—")+'</span></div>'
+    +'<div class="set-item"><span>照片</span><span class="v">'+activePhotos().length+' 张</span></div>'
+    +'<div class="set-item"><span>待办 / 纪念日</span><span class="v">'+activeTodos().length+' / '+activeAnnivs().length+'</span></div>'
+    +'</div>'
+    +'<button class="btn ghost" data-editcloud="1">修改云端配置</button>'
+    +'<button class="btn ghost" data-syncnow="1" style="margin-top:10px">立即同步一次</button>';
+
+  h+='<div class="set-title">外观</div><div class="card">'
+    +'<div class="set-item"><span>深色模式</span><button class="btn sm ghost" data-theme="1">'+(cfg.theme==="dark"?"关掉":"打开")+'</button></div>'
+    +'<div class="set-item"><span>纪念日卡片</span><button class="btn sm ghost" data-toggleanniv="1">'+(cfg.showAnniv?"隐藏":"显示")+'</button></div>'
+    +'</div>';
+
+  h+='<div class="set-title">数据备份</div>'
+    +'<p class="muted" style="font-size:12px;line-height:1.75;margin:-2px 0 10px">照片和记录都已同步到云端，本机数据被系统清理也不会丢。但「云端地址 + 密钥」存在本机，建议这里导出一份备份收好，换手机或重装时直接恢复。</p>'
+    +'<button class="btn ghost" data-export="1">导出备份文件</button>'
+    +'<button class="btn ghost" data-import="1" style="margin-top:10px">从备份恢复</button>'
+    +'<button class="btn danger" data-clear="1" style="margin-top:10px">清空全部数据</button>';
+
+  h+='<p class="muted" style="text-align:center;font-size:11.5px;margin:22px 0 8px;line-height:1.8">我们的纪念册 v1.0<br>数据存在你自己的 Supabase 项目里<br>不上传任何第三方服务器</p>';
+  $("#settings-body").innerHTML=h;
+}
+
+function renderAll(){renderHome();renderAlbum();renderSettings();}
+
+/* ---------- 页面切换 ---------- */
+function go(tab){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  const m={home:"#s-home",album:"#s-album",settings:"#s-settings",setup:"#s-setup",install:"#s-install"};
+  $(m[tab]||"#s-home").classList.add("active");
+  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+  $("#nav").style.display=(tab==="setup"||tab==="install")?"none":"flex";
+  window.scrollTo(0,0);
+  if(tab==="home")renderHome();
+  if(tab==="album")renderAlbum();
+  if(tab==="settings")renderSettings();
+  if(tab==="setup"){renderStep2();}
+}
+
+/* ---------- 弹层 ---------- */
+function sheet(html){$("#sheet").innerHTML=html;$("#mask").classList.add("on");}
+function closeSheet(){$("#mask").classList.remove("on");}
+$("#mask").addEventListener("click",e=>{if(e.target.id==="mask")closeSheet();});
+
+/* ---------- 图片压缩上传 ---------- */
+function compressImage(file,maxSide,quality){
+  return new Promise((res,rej)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{
+      let w=img.naturalWidth,h=img.naturalHeight;
+      const s=Math.min(1,maxSide/Math.max(w,h));
+      w=Math.max(1,Math.round(w*s)); h=Math.max(1,Math.round(h*s));
+      const c=document.createElement("canvas"); c.width=w; c.height=h;
+      c.getContext("2d").drawImage(img,0,0,w,h);
+      URL.revokeObjectURL(url);
+      c.toBlob(b=>b?res(b):rej(new Error("压缩失败")),"image/jpeg",quality);
+    };
+    img.onerror=()=>{URL.revokeObjectURL(url);rej(new Error("读取失败"));};
+    img.src=url;
+  });
+}
+async function uploadBlob(blob){
+  const path=state.room.id+"/"+uid()+".jpg";
+  const base=cfg.url.replace(/\/+$/,"");
+  const r=await fetch(base+"/storage/v1/object/photos/"+path,{
+    method:"POST",
+    headers:{apikey:cfg.key,Authorization:"Bearer "+cfg.key,"Content-Type":"image/jpeg","x-upsert":"true","cache-control":"3600"},
+    body:blob
+  });
+  if(!r.ok){let m=r.status+" "+r.statusText;try{const j=await r.json();m=j.message||j.error||m;}catch(e){}throw new Error(m);}
+  return {path,url:base+"/storage/v1/object/public/photos/"+path};
+}
+async function handleFiles(files){
+  if(!files||!files.length)return;
+  if(!apiReady()){toast("请先配置云同步，照片才能跨手机看");go("settings");return;}
+  toast("正在处理 "+files.length+" 张照片…");
+  let ok=0,fail=0;
+  for(const f of files){
+    try{
+      const blob=await compressImage(f,1600,0.82);
+      const up=await uploadBlob(blob);
+      const rec={id:uid(),room_id:state.room.id,url:up.url,path:up.path,note:"",taken_on:todayStr(),created_at:nowISO(),updated_at:nowISO(),deleted:false};
+      state.photos.push(rec); queueUpsert("photos",rec); ok++;
+    }catch(e){fail++;console.warn(e);}
+  }
+  saveLocal(); renderAll();
+  if(ok)toast("成功添加 "+ok+" 张"+(fail?"，" + fail + " 张失败":""));
+  else if(fail)toast("上传失败：检查存储桶 photos 是否存在且为 Public");
+}
+
+/* ---------- 图片查看 ---------- */
+function openPhoto(id){
+  const p=state.photos.find(x=>x.id===id&&!x.deleted); if(!p)return;
+  viewingId=id;
+  $("#vimg").src=p.url;
+  $("#vcap").textContent=p.note||"";
+  $("#vdate").textContent=p.taken_on?fmtDate(p.taken_on):"";
+  $("#viewer").classList.add("on");
+}
+$("#vclose").onclick=()=>{$("#viewer").classList.remove("on");viewingId=null;};
+$("#viewer").addEventListener("click",e=>{if(e.target.id==="viewer"){$("#viewer").classList.remove("on");viewingId=null;}});
+$("#vdel").onclick=()=>{
+  if(!viewingId)return;
+  if(confirm("删除这张照片？（两台手机上都会消失）")){
+    delPhoto(viewingId); $("#viewer").classList.remove("on"); viewingId=null;
+    saveLocal(); renderAll(); toast("已删除");
+  }
+};
+
+/* ---------- 弹层：待办 ---------- */
+function todoSheet(){
+  sheet('<h3>加一件想一起做的事</h3>'
+    +'<div class="field"><label>做什么</label><input id="nt-text" placeholder="一起去看一次日出"></div>'
+    +'<div class="field"><label>备注（可选）</label><input id="nt-note" placeholder="秋天去，带上相机"></div>'
+    +'<div class="row" style="margin-top:16px"><button class="btn ghost" data-close="1" style="flex:1">取消</button>'
+    +'<button class="btn" id="nt-save" style="flex:1.4">添加</button></div>');
+  setTimeout(()=>{const e=$("#nt-text");if(e)e.focus();},60);
+  $("#nt-save").onclick=()=>{
+    const v=$("#nt-text").value;
+    if(!v.trim()){toast("写点内容吧");return;}
+    addTodo(v,$("#nt-note").value);
+    closeSheet(); saveLocal(); renderAll(); toast("已添加");
+  };
+}
+
+/* ---------- 弹层：纪念日管理 ---------- */
+function annivSheet(){
+  const list=activeAnnivs();
+  let h='<h3>纪念日</h3>';
+  if(list.length){
+    h+='<div style="margin-bottom:16px">';
+    list.forEach(a=>{
+      const n=nextOccur(a.date,a.repeat_yearly!==false);
+      h+='<div class="set-item"><span>'+esc(a.title)
+        +'<br><span class="muted" style="font-size:11.5px">'+fmtDate(a.date)+' · '+(n.days===0?"就是今天":("还有 "+n.days+" 天"))+(a.repeat_yearly!==false?" · 每年":"")+'</span></span>'
+        +'<button class="btn sm ghost" data-delanniv="'+a.id+'">删除</button></div>';
+    });
+    h+='</div>';
+  }else{
+    h+='<div class="empty" style="padding:10px 0 18px">还没有纪念日</div>';
+  }
+  h+='<div style="border-top:1px solid var(--line);padding-top:16px">'
+    +'<div class="field"><label>名称</label><input id="na-title" placeholder="她的生日 / 第一次见面"></div>'
+    +'<div class="field"><label>日期</label><input id="na-date" type="date"></div>'
+    +'<div class="field"><label style="display:flex;align-items:center;gap:8px;cursor:pointer"><input type="checkbox" id="na-yearly" checked style="width:auto"> 每年重复（生日、周年）</label></div>'
+    +'<div class="row" style="margin-top:8px"><button class="btn ghost" data-close="1" style="flex:1">关闭</button>'
+    +'<button class="btn" id="na-save" style="flex:1.4">添加</button></div></div>';
+  sheet(h);
+  setTimeout(()=>{const e=$("#na-title");if(e)e.focus();},60);
+  $("#na-save").onclick=()=>{
+    const t=$("#na-title").value, d=$("#na-date").value;
+    if(!t.trim()||!d){toast("名称和日期都要填");return;}
+    addAnniv(t,d,$("#na-yearly").checked);
+    closeSheet(); saveLocal(); renderAll(); toast("已添加");
+  };
+}
+
+/* ---------- 弹层：修改我们 ---------- */
+function usSheet(){
+  sheet('<h3>修改我们的信息</h3>'
+    +'<div class="row"><div class="field" style="flex:1"><label>我的名字</label><input id="eu-a" value="'+esc(state.room.partner_a||"")+'"></div>'
+    +'<div class="field" style="flex:1"><label>她的名字</label><input id="eu-b" value="'+esc(state.room.partner_b||"")+'"></div></div>'
+    +'<div class="field"><label>在一起的日子</label><input id="eu-sd" type="date" value="'+esc(String(state.room.start_date||DEFAULT_START).slice(0,10))+'"></div>'
+    +'<div class="row" style="margin-top:16px"><button class="btn ghost" data-close="1" style="flex:1">取消</button>'
+    +'<button class="btn" id="eu-save" style="flex:1.4">保存</button></div>');
+  $("#eu-save").onclick=()=>{
+    const a=$("#eu-a").value.trim()||"夏夏";
+    const b=$("#eu-b").value.trim()||"薇薇";
+    const sd=$("#eu-sd").value||DEFAULT_START;
+    state.room.partner_a=a; state.room.partner_b=b; state.room.start_date=sd; cfg.me=a;
+    if(apiReady())queueRoom();
+    saveLocal(); closeSheet(); renderAll(); toast("已保存");
+  };
+}
+
+/* ---------- 弹层：云配置 ---------- */
+function cloudSheet(){
+  sheet('<h3>云同步配置</h3>'
+    +'<div class="field"><label>Project URL</label><input id="ec-url" value="'+esc(cfg.url||"")+'" placeholder="https://xxxx.supabase.co" autocapitalize="off" spellcheck="false"></div>'
+    +'<div class="field"><label>anon key</label><textarea id="ec-key" rows="3" style="resize:none;font-size:12px">'+esc(cfg.key||"")+'</textarea></div>'
+    +'<p class="muted" style="font-size:12px;line-height:1.6;margin:0 0 8px">两台手机要填<b>完全一样</b>的 URL 和 key，然后一台创建小屋、另一台用邀请码加入。</p>'
+    +'<div class="row" style="margin-top:12px"><button class="btn ghost" data-close="1" style="flex:1">取消</button>'
+    +'<button class="btn" id="ec-save" style="flex:1.4">保存并测试</button></div>');
+  $("#ec-save").onclick=async()=>{
+    const url=$("#ec-url").value.trim().replace(/\/+$/,"");
+    const key=$("#ec-key").value.trim();
+    if(!/^https?:\/\//.test(url)){toast("URL 应以 https:// 开头");return;}
+    if(key.length<40){toast("anon key 不完整");return;}
+    cfg.url=url; cfg.key=key; saveLocal();
+    toast("正在测试连接…");
+    try{
+      await api("/rest/v1/rooms?select=id&limit=1");
+      closeSheet(); startSync(); renderAll();
+      toast("连接成功 ✓");
+    }catch(e){
+      cfg.url=""; cfg.key=""; saveLocal();
+      toast("连接失败："+e.message+"（检查建表 SQL 是否执行了）");
+    }
+  };
+}
+
+/* ============ 第 1 步：安装引导 ============ */
+$("#btn-installed").onclick=()=>{
+  localStorage.setItem("loveapp_installed","1");
+  go("setup"); renderStep2();
+};
+$("#btn-skip-install").onclick=()=>{
+  localStorage.setItem("loveapp_installed","skip");
+  go("setup"); renderStep2();
+};
+
+/* ============ 第 2 步：密钥登录 ============ */
+function readCloud(){
+  const url=$("#set-url").value.trim().replace(/\/+$/,"");
+  const key=$("#set-key").value.trim();
+  if(!url){toast("请填 Project URL");return null;}
+  if(!/^https?:\/\/.+\.supabase\.co$/.test(url)){
+    toast("URL 格式应为 https://xxx.supabase.co");return null;
+  }
+  if(key.length<40){toast("anon key 好像不完整，请整串复制");return null;}
+  return {url,key};
+}
+
+/* 登录后：若已有房间直接进首页；否则展示「创建 / 加入」二选一 */
+function renderStep2(){
+  if(apiReady()){ go("home"); startSync(); return; }
+  const box=$("#step2-body");
+  if(!box) return;
+  if(!cfg.url || !cfg.key){
+    box.innerHTML='<div class="card"><div class="card-head"><div class="card-title"><span class="ico">📖</span>还没有密钥？</div></div>'
+      +'<div class="steps">'
+      +'<div class="step-item">打开 <b>supabase.com</b> → 进入你的项目</div>'
+      +'<div class="step-item">左下 <b>Project Settings</b> → <b>API</b></div>'
+      +'<div class="step-item">复制 <b>Project URL</b> 和 <b>anon public</b> 两串</div>'
+      +'<div class="step-item">上面填进去 → 点「登录并连接」</div>'
+      +'</div></div>';
+    return;
+  }
+  box.innerHTML='<div class="card"><div class="card-head"><div class="card-title"><span class="ico">🏠</span>选择怎么进小屋</div></div>'
+    +'<p class="hint-line">密钥已连接成功 ✓　第一次用：创建小屋；已经有邀请码：直接加入</p>'
+    +'<div class="field"><label>我的名字</label><input id="set-me" placeholder="夏夏" value="'+esc(cfg.me||"")+'" autocomplete="off"></div>'
+    +'<div class="field"><label>她的名字</label><input id="set-her" placeholder="薇薇" value="'+esc(state.room.partner_b||"")+'" autocomplete="off"></div>'
+    +'<div class="field"><label>在一起的日子（第一天）</label><input id="set-start" type="date" value="'+esc(String(state.room.start_date||DEFAULT_START).slice(0,10))+'"></div>'
+    +'<button class="btn" id="btn-create" style="margin-top:4px">创建我们的小屋（第一次用）</button>'
+    +'<div class="divider-or">或者</div>'
+    +'<div class="field"><label>邀请码（8 位）</label><input id="set-code" placeholder="KV7M2QX9" style="letter-spacing:3px;text-align:center;font-weight:700;text-transform:uppercase" autocapitalize="characters" autocomplete="off"></div>'
+    +'<button class="btn ghost" id="btn-join-go">用邀请码加入她的小屋</button>'
+    +'</div>';
+
+  $("#btn-create").onclick=async()=>{
+    const a=($("#set-me").value||"").trim()||"夏夏";
+    const b=($("#set-her").value||"").trim()||"薇薇";
+    const sd=$("#set-start").value||DEFAULT_START;
+    cfg.me=a; state.room.partner_a=a; state.room.partner_b=b; state.room.start_date=sd;
+    toast("正在建小屋…");
+    try{
+      const code=Array.from({length:8},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.random()*32|0]).join("");
+      const rows=await api("/rest/v1/rooms",{method:"POST",headers:hdr({Prefer:"return=representation"}),
+        body:JSON.stringify({invite_code:code,partner_a:a,partner_b:b,start_date:sd,show_anniv:true})});
+      const room=rows[0];
+      state.room.id=room.id; cfg.roomId=room.id; cfg.inviteCode=room.invite_code; cfg.showAnniv=true;
+      saveLocal(); go("home"); startSync();
+      toast("小屋建好啦！邀请码 "+cfg.inviteCode);
+    }catch(e){
+      toast("创建失败："+e.message);
+    }
+  };
+
+  $("#btn-join-go").onclick=async()=>{
+    const code=($("#set-code").value||"").trim().toUpperCase();
+    if(code.length<6){toast("邀请码是 8 位，请填完整");return;}
+    cfg.me=($("#set-me").value||"").trim()||"";
+    toast("正在加入…");
+    try{
+      const rows=await api("/rest/v1/rooms?invite_code=eq."+encodeURIComponent(code)+"&select=*");
+      if(!rows||!rows.length){toast("邀请码不存在，再确认一下");return;}
+      const room=rows[0];
+      state.room.id=room.id;
+      state.room.partner_a=room.partner_a;
+      state.room.partner_b=room.partner_b;
+      state.room.start_date=room.start_date;
+      cfg.roomId=room.id; cfg.inviteCode=room.invite_code; cfg.showAnniv=room.show_anniv!==false;
+      saveLocal(); go("home"); startSync(); toast("加入成功，欢迎回家 💞");
+    }catch(e){toast("加入失败："+e.message);}
+  };
+}
+
+/* 登录并连接 */
+$("#btn-login").onclick=async()=>{
+  const c=readCloud(); if(!c)return;
+  const oldUrl=cfg.url, oldKey=cfg.key;
+  cfg.url=c.url; cfg.key=c.key;
+  toast("正在验证密钥…");
+  try{
+    await api("/rest/v1/rooms?select=id&limit=1");
+    saveLocal();
+    toast("密钥正确 ✓");
+    renderStep2();
+    const b=$("#step2-body"); if(b) b.scrollIntoView({behavior:"smooth"});
+  }catch(e){
+    cfg.url=oldUrl; cfg.key=oldKey;
+    toast("连接失败："+e.message);
+  }
+};
+
+/* 本地试用 */
+$("#btn-local").onclick=()=>{
+  cfg.me=cfg.me||"夏夏";
+  cfg.mode="local";
+  if(!state.room.partner_a) state.room.partner_a="夏夏";
+  if(!state.room.partner_b) state.room.partner_b="薇薇";
+  if(!state.room.start_date) state.room.start_date=DEFAULT_START;
+  saveLocal(); go("home"); setCloud("off","本地模式");
+  toast("已进入本地模式，数据只存在这台手机");
+};
+
+/* ============ 全局事件委托 ============ */
+document.addEventListener("click",async e=>{
+  const t=e.target;
+
+  const g=t.closest("[data-go]"); if(g){go(g.dataset.go);return;}
+  const ph=t.closest("[data-ph]"); if(ph){openPhoto(ph.dataset.ph);return;}
+  if(t.closest("[data-addphoto]")){$("#file-pick").click();return;}
+
+  const tick=t.closest("[data-tick]");
+  if(tick){toggleTodo(tick.dataset.tick);saveLocal();renderHome();renderSettings();return;}
+
+  const dt=t.closest("[data-deltodo]");
+  if(dt){if(confirm("删除这条待办？")){delTodo(dt.dataset.deltodo);saveLocal();renderAll();}return;}
+
+  if(t.closest("[data-addtodo]")){todoSheet();return;}
+  if(t.closest("[data-addanniv]")||t.closest("[data-editus]")){annivSheet();return;}
+  if(t.closest("[data-close]")){closeSheet();return;}
+
+  const da=t.closest("[data-delanniv]");
+  if(da){if(confirm("删除这个纪念日？")){delAnniv(da.dataset.delanniv);saveLocal();annivSheet();renderAll();}return;}
+
+  if(t.closest("[data-editcloud]")||t.closest("[data-gocloud]")){cloudSheet();return;}
+  if(t.closest("[data-syncnow]")){toast("正在同步…");await pullAll(false);renderAll();return;}
+
+  if(t.closest("[data-theme]")){
+    cfg.theme=cfg.theme==="dark"?"light":"dark";
+    document.documentElement.setAttribute("data-theme",cfg.theme==="dark"?"dark":"light");
+    saveLocal();renderSettings();return;
+  }
+  if(t.closest("[data-toggleanniv]")){
+    cfg.showAnniv=!cfg.showAnniv;
+    if(apiReady())queueRoom();
+    saveLocal();renderAll();return;
+  }
+  if(t.closest("[data-copycode]")){
+    const shareUrl = (window.__loveAppNative ? SHARE_URL : location.href);
+    const txt="我们一起用「我们的纪念册」吧 💞\n邀请码："+cfg.inviteCode
+      +"\n链接："+shareUrl
+      +"\n进去填好同一份 URL 和 key，用邀请码加入就好。";
+    try{await navigator.clipboard.writeText(txt);toast("邀请文案已复制");}
+    catch(err){prompt("复制下面这段发给她：",txt);}
+    return;
+  }
+  if(t.closest("[data-resetcode]")){
+    if(!confirm("重置邀请码？旧码立即失效（已加入的设备不受影响）"))return;
+    const nc=Array.from({length:8},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.random()*32|0]).join("");
+    try{
+      await api("/rest/v1/rooms?id=eq."+state.room.id,{method:"PATCH",headers:hdr({Prefer:"return=minimal"}),body:JSON.stringify({invite_code:nc})});
+      cfg.inviteCode=nc;saveLocal();renderSettings();toast("新邀请码："+nc);
+    }catch(err){toast("重置失败："+err.message);}
+    return;
+  }
+  if(t.closest("[data-export]")){
+    const data={version:1,exportedAt:nowISO(),room:state.room,todos:state.todos,annivs:state.annivs,photos:state.photos};
+    const blob=new Blob([JSON.stringify(data,null,2)],{type:"application/json"});
+    const a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="我们的纪念册-备份-"+todayStr()+".json";
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+    toast("备份已下载");
+    return;
+  }
+  if(t.closest("[data-import]")){$("#file-restore").click();return;}
+  if(t.closest("[data-clear]")){
+    if(!confirm("清空全部数据？这个操作不可恢复（建议先导出备份）"))return;
+    if(!confirm("真的确定吗？两台手机上的内容都会被清掉"))return;
+    state.todos=[];state.annivs=[];state.photos=[];
+    saveLocal();renderAll();toast("已清空本地数据");
+    return;
+  }
+});
+
+/* 底部导航 */
+$("#nav").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-tab]");
+  if(b)go(b.dataset.tab);
+});
+
+/* 文件选择 */
+$("#file-pick").addEventListener("change",async e=>{
+  const fs=e.target.files;
+  await handleFiles(fs);
+  e.target.value="";
+});
+$("#file-restore").addEventListener("change",async e=>{
+  const f=e.target.files[0]; if(!f)return;
+  try{
+    const txt=await f.text();
+    const d=JSON.parse(txt);
+    if(d.room)state.room=Object.assign(state.room,d.room);
+    if(Array.isArray(d.todos))state.todos=d.todos;
+    if(Array.isArray(d.annivs))state.annivs=d.annivs;
+    if(Array.isArray(d.photos))state.photos=d.photos;
+    saveLocal();renderAll();toast("恢复成功");
+  }catch(err){toast("文件格式不对："+err.message);}
+  e.target.value="";
+});
+
+/* ============ 存储持久化申请（降低被系统静默清理概率；iOS Safari 会静默拒绝，不影响功能） ============ */
+(function requestPersist(){
+  try{
+    if(navigator.storage && navigator.storage.persist){
+      navigator.storage.persisted && navigator.storage.persisted().then(function(p){
+        if(!p) navigator.storage.persist().catch(function(){});
+      }).catch(function(){});
+    }
+  }catch(e){}
+})();
+
+/* ============ 原生 APK 外壳：返回键钩子 ============ */
+(function nativeBackHook(){
+  window.__loveAppBack = function(){
+    try{
+      var mask=document.getElementById("mask");
+      if(mask && mask.classList.contains("on")){ closeSheet(); return true; }
+      var viewer=document.getElementById("viewer");
+      if(viewer && viewer.classList.contains("on")){ viewer.classList.remove("on"); return true; }
+      var act=document.querySelector(".screen.active");
+      if(act){
+        var id=act.id;
+        if(id==="s-album" || id==="s-settings"){ go("home"); return true; }
+        if(id==="s-setup" || id==="s-install"){ return false; }
+      }
+      return false;
+    }catch(e){ return false; }
+  };
+  // 让 APK 内不显示"添加到桌面"引导（已经是原生 App 了）
+  window.__loveAppNative = true;
+})();
+
+/* ============ 启动 ============ */
+(function boot(){
+  const had=loadLocal();
+  if(cfg.theme==="dark")document.documentElement.setAttribute("data-theme","dark");
+
+  // 检测是否已经在桌面 App / 原生 APK 外壳中运行
+  const standalone = window.__loveAppNative === true
+    || window.matchMedia("(display-mode: standalone)").matches
+    || window.navigator.standalone === true;
+
+  // 已完全配好（有密钥 + 有房间）→ 直接进首页
+  if(cfg.url&&cfg.key&&cfg.roomId){
+    go("home"); startSync(); return;
+  }
+  // 已选过本地模式 → 进首页
+  if(cfg.mode==="local"){
+    go("home"); setCloud("off","本地模式"); return;
+  }
+  // 已经在桌面 App 里打开了 → 安装已完成，直接进登录
+  if(standalone){
+    localStorage.setItem("loveapp_installed","1");
+    $("#set-url").value=cfg.url||"";
+    $("#set-key").value=cfg.key||"";
+    go("setup"); return;
+  }
+  // 没走过安装引导 → 第 1 步
+  if(!localStorage.getItem("loveapp_installed")){
+    go("install"); return;
+  }
+  // 走过安装，但还没登录 → 第 2 步
+  $("#set-url").value=cfg.url||"";
+  $("#set-key").value=cfg.key||"";
+  go("setup");
+})();
+</script>
+</body>
+</html>
